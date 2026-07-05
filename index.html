@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yocto Project — Guia de Conceitos Iniciais</title>
+<style>
+  :root{
+    --bg: #f7f7f5;
+    --bg-elevated: #ffffff;
+    --text: #1c1c1c;
+    --text-muted: #5b5b57;
+    --border: #e4e2dc;
+    --accent: #a8562f;
+    --accent-soft: #f2e3d8;
+    --code-bg: #efeae2;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg: #171614;
+      --bg-elevated: #201f1c;
+      --text: #ece8e1;
+      --text-muted: #a49e93;
+      --border: #37342e;
+      --accent: #e0925c;
+      --accent-soft: #3a2a1e;
+      --code-bg: #2a2723;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.25);
+    }
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header{
+    margin-bottom: 48px;
+  }
+  .kicker{
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  h1{
+    font-size: 2.1rem;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .lead{
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 65ch;
+  }
+  nav.toc{
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 32px;
+    box-shadow: var(--shadow);
+  }
+  nav.toc p{
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  nav.toc ol{
+    margin: 0;
+    padding-left: 1.2em;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc a{
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  nav.toc a:hover{ color: var(--accent); text-decoration: underline; }
+
+  section{
+    margin-top: 56px;
+    scroll-margin-top: 24px;
+  }
+  h2{
+    font-size: 1.5rem;
+    margin: 0 0 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-note{
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 8px 0 24px;
+  }
+
+  .card-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .card{
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h3{
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card .tag{
+    display: inline-block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .card p{
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .card code{
+    font-size: 0.85em;
+  }
+
+  code, pre{
+    font-family: "SF Mono", Consolas, Monaco, "Andale Mono", monospace;
+  }
+  code{
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre{
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  pre code{
+    background: none;
+    padding: 0;
+  }
+
+  .flow{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.9rem;
+  }
+  .flow .step{
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+  .flow .arrow{
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 0.92rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th, td{
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th{
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tr:last-child td{ border-bottom: none; }
+
+  .callout{
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 0.92rem;
+  }
+  .callout strong{ color: var(--accent); }
+
+  ul.plain{ padding-left: 1.3em; }
+  ul.plain li{ margin-bottom: 6px; }
+
+  footer{
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  footer a{ color: var(--accent); }
+
+  @media (max-width: 600px){
+    nav.toc ol{ columns: 1; }
+    .wrap{ padding: 32px 16px 64px; }
+    h1{ font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Notas de estudo · Dia 1</p>
+    <h1>Yocto Project — Guia de Conceitos Iniciais</h1>
+    <p class="lead">
+      Um resumo organizado dos conceitos fundamentais para quem está começando com o
+      Yocto Project agora: BitBake, Recipes, Layers, Metadata, Images, BSP e sstate-cache,
+      além da diferença entre Poky, OpenEmbedded-Core e uma distro.
+    </p>
+
+    <nav class="toc">
+      <p>Nesta página</p>
+      <ol>
+        <li><a href="#visao-geral">Visão geral do fluxo de build</a></li>
+        <li><a href="#conceitos">Conceitos fundamentais</a></li>
+        <li><a href="#poky-oe-distro">Poky vs OpenEmbedded-Core vs Distro</a></li>
+        <li><a href="#branches">poky-master vs oe-nodistro-master</a></li>
+        <li><a href="#proximos-passos">Próximos passos</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section id="visao-geral">
+    <h2>Visão geral do fluxo de build</h2>
+    <p class="section-note">
+      Antes de entrar em cada termo, vale ver como eles se encaixam no fluxo geral:
+    </p>
+
+    <div class="flow">
+      <div class="step">📄 Metadata (recipes, layers)</div>
+      <span class="arrow">→</span>
+      <div class="step">⚙️ BitBake (motor de build)</div>
+      <span class="arrow">→</span>
+      <div class="step">🗃️ sstate-cache (reaproveita tasks)</div>
+      <span class="arrow">→</span>
+      <div class="step">📦 Pacotes (.ipk/.deb/.rpm)</div>
+      <span class="arrow">→</span>
+      <div class="step">💽 Image (rootfs final)</div>
+    </div>
+
+    <p>
+      O BitBake lê os <strong>metadados</strong> (recipes, classes, configs) espalhados pelas
+      <strong>layers</strong> ativas, resolve as dependências entre eles e executa uma sequência de
+      tasks (fetch → unpack → patch → configure → compile → install → package) para cada componente.
+      O <strong>sstate-cache</strong> guarda o resultado dessas tasks para acelerar builds futuros.
+      No final, tudo é combinado numa <strong>image</strong>: o sistema de arquivos raiz que vai
+      rodar na placa (o <strong>BSP</strong> entra aqui garantindo que o kernel, bootloader e drivers
+      certos estejam presentes).
+    </p>
+  </section>
+
+  <section id="conceitos">
+    <h2>Conceitos fundamentais</h2>
+    <p class="section-note">Os sete blocos que aparecem em praticamente qualquer discussão sobre Yocto.</p>
+
+    <div class="card-grid">
+
+      <div class="card">
+        <h3>⚙️ BitBake <span class="tag">Motor</span></h3>
+        <p>
+          A ferramenta que executa o build. Lê os metadados e roda tasks (fetch, unpack, patch,
+          configure, compile, install, package) em ordem, resolvendo dependências. É genérica —
+          não sabe nada sobre Linux embarcado por si só, apenas executa o que os metadados mandam.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>📄 Recipe <span class="tag">.bb</span></h3>
+        <p>
+          Descreve como construir <em>um</em> componente: de onde vem o código-fonte
+          (<code>SRC_URI</code>), qual versão (<code>PV</code>), dependências de build
+          (<code>DEPENDS</code>) e de runtime (<code>RDEPENDS</code>), e como fazer
+          configure/compile/install — normalmente herdando de uma classe como
+          <code>autotools.bbclass</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🗂️ Layer <span class="tag">Organização</span></h3>
+        <p>
+          Coleção de metadados (recipes, classes, configs, patches) com um propósito coeso: um BSP,
+          um middleware, customizações de uma empresa. Layers têm prioridade
+          (<code>BBFILE_PRIORITY</code>) para decidir quem "vence" em conflitos. É o mecanismo
+          central de modularidade — você nunca edita o core, adiciona uma layer por cima.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🧩 Metadata <span class="tag">Conteúdo</span></h3>
+        <p>
+          Termo guarda-chuva para tudo que não é código-fonte "puro": recipes, classes, arquivos
+          <code>.conf</code>, patches. É o que diferencia o Yocto Project (infraestrutura BitBake +
+          Poky) de uma distro específica (que é essencialmente metadados configurados de um jeito).
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>💽 Image <span class="tag">Resultado</span></h3>
+        <p>
+          Uma recipe especial (herda <code>core-image.bbclass</code> ou similar) que define o que vai
+          no rootfs final: quais pacotes, formato de saída (ext4, wic, tar...), features
+          (<code>IMAGE_FEATURES</code>). Exemplos comuns: <code>core-image-minimal</code> e
+          <code>core-image-sato</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🔌 BSP <span class="tag">Hardware</span></h3>
+        <p>
+          <em>Board Support Package</em>: uma layer (ou conjunto delas) com suporte a uma placa/SoC
+          específica — kernel, bootloader (u-boot), device tree, drivers, <code>machine.conf</code>.
+          Segue uma estrutura previsível: <code>conf/machine/*.conf</code>, <code>recipes-kernel/</code>, etc.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🗃️ sstate-cache <span class="tag">Performance</span></h3>
+        <p>
+          Cache dos outputs intermediários de cada task, não só do resultado final. Se nada que afeta
+          uma task mudou (via hash de assinatura das variáveis/dependências), o BitBake reaproveita o
+          cache em vez de reexecutar. É o que torna rebuilds incrementais rápidos.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="poky-oe-distro">
+    <h2>Poky vs OpenEmbedded-Core vs Distro</h2>
+    <p class="section-note">
+      Três nomes que se confundem no início, mas representam camadas diferentes de responsabilidade.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Termo</th>
+          <th>O que é</th>
+          <th>Papel</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>OpenEmbedded-Core</strong><br><code>(oe-core)</code></td>
+          <td>Camada de metadados "base": recipes essenciais (toolchain, libc, kernel genérico,
+              utilitários), classes fundamentais.</td>
+          <td>Agnóstica de distro — não impõe políticas como init system ou libc específica.</td>
+        </tr>
+        <tr>
+          <td><strong>Poky</strong></td>
+          <td>Distribuição de referência que empacota BitBake + oe-core + meta-yocto
+              (com <code>poky.conf</code>) + documentação, pronta para uso imediato.</td>
+          <td>Não é "o Yocto Project" — é o produto de referência mantido pelo projeto para começar rápido.</td>
+        </tr>
+        <tr>
+          <td><strong>Distro</strong></td>
+          <td>Configuração de política definida em <code>conf/distro/&lt;nome&gt;.conf</code>: versão
+              de libc, init manager (sysvinit vs systemd), feature flags globais.</td>
+          <td><code>poky</code> é o nome da distro de exemplo que vem com o Poky — por isso
+              <code>DISTRO = "poky"</code> aparece no <code>local.conf</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Resumindo a hierarquia:</strong> BitBake (motor) executa metadata organizada em layers,
+      sendo oe-core a layer base agnóstica de distro, Poky o pacote de referência
+      (bitbake + oe-core + meta-poky), e distro/BSP as camadas que adicionam política e suporte a
+      hardware específico.
+    </div>
+  </section>
+
+  <section id="branches">
+    <h2>poky-master vs oe-nodistro-master</h2>
+    <p class="section-note">Nomes de <em>branches/configurações</em>, não de camadas.</p>
+
+    <ul class="plain">
+      <li>
+        <strong>poky-master</strong> — branch de desenvolvimento (<code>master</code>) do repositório
+        Poky, versionada junto com oe-core e bitbake. Usa <code>DISTRO = "poky"</code>, herdando
+        todas as escolhas de política já feitas pela Poky.
+      </li>
+      <li>
+        <strong>oe-nodistro-master</strong> — configuração onde você usa oe-core diretamente
+        <strong>sem</strong> aplicar nenhuma política de distro
+        (<code>DISTRO = "nodistro"</code>). Útil quando você quer o mínimo possível de opinião
+        imposta, construindo sua própria distro do zero em vez de herdar as escolhas da Poky.
+      </li>
+    </ul>
+  </section>
+
+  <section id="proximos-passos">
+    <h2>Próximos passos</h2>
+    <ul class="plain">
+      <li>Ler a introdução do <em>Yocto Project Overview and Concepts Manual</em>, prestando atenção
+          especial no diagrama de fluxo de build (do fetch até a image final) — ele amarra
+          visualmente tudo o que está resumido aqui.</li>
+      <li>Instalar as dependências e clonar o Poky localmente para rodar o primeiro
+          <code>bitbake core-image-minimal</code>.</li>
+      <li>Explorar a estrutura de uma layer BSP real (ex: <code>meta-raspberrypi</code>) para ver
+          <code>machine.conf</code>, recipes de kernel e device tree na prática.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Notas pessoais de estudo sobre o Yocto Project. Fonte de referência:
+    <a href="https://docs.yoctoproject.org/overview-manual/" target="_blank" rel="noopener noreferrer">
+      Yocto Project Overview and Concepts Manual
+    </a>.
+  </footer>
+
+</div>
+</body>
+</html>
